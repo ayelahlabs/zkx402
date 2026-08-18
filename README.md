@@ -1,5 +1,7 @@
 # zkx402
 
+> **Ayelah Labs** is taking this protocol to production. Company site: [ayelahlabs.com](https://ayelahlabs.com). Origin: [ETHGlobal Buenos Aires 2025 finalist](https://ethglobal.com/showcase/zkx402-proofofleak-wxtjf). Upstream: [vhspace/zkx402](https://github.com/vhspace/zkx402).
+
 [![CI](https://img.shields.io/github/actions/workflow/status/vhspace/zkx402/ci.yml?branch=main)](https://github.com/vhspace/zkx402/actions/workflows/ci.yml)
 [![Vercel Deploy](https://img.shields.io/github/actions/workflow/status/vhspace/zkx402/vercel-prod-deploy.yml?branch=main&label=vercel%20deploy)](https://github.com/vhspace/zkx402/actions/workflows/vercel-prod-deploy.yml)
 [![Release Please](https://img.shields.io/github/actions/workflow/status/vhspace/zkx402/release-please.yml?branch=main&label=release%20please)](https://github.com/vhspace/zkx402/actions/workflows/release-please.yml)
