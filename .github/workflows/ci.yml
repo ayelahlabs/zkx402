@@ -6,8 +6,10 @@ on:
 
 jobs:
   unit-and-e2e:
-    # Fork PRs stay on GitHub-hosted runners. Same-repo pushes and PRs use the ephemeral EC2 pool.
-    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted","linux","x64"]') }}
+    # External fork PRs stay on GitHub-hosted runners. Same-repo pushes and PRs use the ephemeral EC2 pool.
+    # Compare full_name rather than head.repo.fork: this repository is itself a fork, so .fork is true
+    # for every pull request opened from a branch here.
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || fromJSON('["self-hosted","linux","x64"]') }}
     timeout-minutes: 20
     env:
       COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
