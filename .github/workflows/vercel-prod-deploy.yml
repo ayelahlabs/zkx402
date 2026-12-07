@@ -13,24 +13,32 @@ concurrency:
 jobs:
   ci:
     name: CI (lint/build)
-    runs-on: ubuntu-latest
+    # Fork PRs stay on GitHub-hosted runners. Same-repo pushes and PRs use the ephemeral EC2 pool.
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted","linux","x64"]') }}
     permissions:
       contents: read
+    env:
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Enable pnpm (corepack)
-        run: corepack enable && corepack prepare pnpm@10.7.0 --activate
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: "22"
+
+      - name: Enable pnpm (corepack)
+        run: corepack enable && corepack prepare pnpm@10.7.0 --activate
+
+      - name: Cache pnpm store
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
           cache: pnpm
 
       - name: Install dependencies
-        run: corepack enable && pnpm install --frozen-lockfile --ignore-scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: Repo tool tests
         run: pnpm run test:tools
@@ -45,7 +53,7 @@ jobs:
         run: pnpm --filter zkx402-client build
 
   deploy-prod:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     needs: ci
     permissions:
       contents: read
@@ -61,6 +69,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
 
       - name: Verify required secrets
         shell: bash
@@ -155,7 +168,7 @@ jobs:
             });
 
   deploy-preview:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     needs: ci
     permissions:
       contents: read
@@ -173,6 +186,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
 
       - name: Verify required secrets
         shell: bash
@@ -262,26 +280,33 @@ jobs:
 
   e2e-preview:
     name: Browser E2E (Preview URL)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     needs: deploy-preview
     permissions:
       contents: read
     if: github.repository == 'vhspace/zkx402' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    env:
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Enable pnpm (corepack)
-        run: corepack enable && corepack prepare pnpm@10.7.0 --activate
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: "22"
+
+      - name: Enable pnpm (corepack)
+        run: corepack enable && corepack prepare pnpm@10.7.0 --activate
+
+      - name: Cache pnpm store
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
           cache: pnpm
 
       - name: Install dependencies
-        run: corepack enable && pnpm install --frozen-lockfile --ignore-scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: Detect Playwright version
         id: playwright_version

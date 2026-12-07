@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   deploy-and-alias:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     # Avoid running in forks (forks won't have the required secrets).
     if: github.repository == 'vhspace/zkx402'
     outputs:
@@ -33,6 +33,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
 
       - name: Verify required secrets
         shell: bash
@@ -146,7 +151,7 @@ jobs:
 
   e2e-preview:
     needs: deploy-and-alias
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     if: github.repository == 'vhspace/zkx402'
     permissions:
       contents: read
@@ -155,17 +160,23 @@ jobs:
       ALIASED: ${{ needs.deploy-and-alias.outputs.aliased }}
       PREVIEW_DOMAIN: preview.zkx402.vhspace.org
       MAILSLURP_API_KEY: ${{ secrets.MAILSLURP_API_KEY }}
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Enable pnpm (corepack)
-        run: corepack enable && corepack prepare pnpm@10.7.0 --activate
-
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: "22"
+
+      - name: Enable pnpm (corepack)
+        run: corepack enable && corepack prepare pnpm@10.7.0 --activate
+
+      - name: Cache pnpm store
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
           cache: pnpm
 
       - name: Verify required secrets

@@ -6,8 +6,11 @@ on:
 
 jobs:
   unit-and-e2e:
-    runs-on: ubuntu-latest
+    # Fork PRs stay on GitHub-hosted runners. Same-repo pushes and PRs use the ephemeral EC2 pool.
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted","linux","x64"]') }}
     timeout-minutes: 20
+    env:
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
 
     steps:
       - name: Checkout
@@ -15,10 +18,15 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Enable pnpm (corepack)
         run: corepack enable && corepack prepare pnpm@10.7.0 --activate
 
-      - name: Setup Node
+      - name: Cache pnpm store
         uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -28,7 +36,7 @@ jobs:
         uses: foundry-rs/foundry-toolchain@v1
 
       - name: Install workspace deps (root)
-        run: corepack enable && pnpm install --frozen-lockfile --ignore-scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: Unit tests (repo tools)
         run: pnpm run test:tools
